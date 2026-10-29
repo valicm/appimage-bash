@@ -388,7 +388,7 @@ func Run(ctx context.Context, args []string) error {
 		}
 		fixedArgs += " " + shellQuote(strings.ReplaceAll(arg, "%%", "%"))
 	}
-	launcher := "#!/bin/sh\nset -e\nAPPDIR=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd)\nexport APPDIR\nexport PATH=\"$APPDIR/usr/bin:$PATH\"\nexec \"$APPDIR/\"" + shellQuote(filepath.ToSlash(rel)) + fixedArgs + " \"$@\"\n"
+	launcher := "#!/bin/sh\nset -e\nAPPDIR=$(CDPATH='' cd -- \"$(dirname -- \"$0\")\" && pwd)\nexport APPDIR\nexport PATH=\"$APPDIR/usr/bin:$PATH\"\nexec \"$APPDIR/\"" + shellQuote(filepath.ToSlash(rel)) + fixedArgs + " \"$@\"\n"
 	if err := os.WriteFile(filepath.Join(appdir, "AppRun"), []byte(launcher), 0755); err != nil {
 		return err
 	}

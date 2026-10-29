@@ -5,7 +5,7 @@ set -euo pipefail
 if [[ -n "${APPIMAGE_BINARY:-}" ]]; then
   exec "$APPIMAGE_BINARY" "$@"
 fi
-script_dir="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+script_dir="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 if ! command -v go >/dev/null 2>&1; then
   echo 'Install Go 1.25+ or set APPIMAGE_BINARY to the standalone appimage binary.' >&2
   exit 1
