@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- Prefer exact payload-relative executable and icon paths before recursive basename lookup, allowing vendor launcher symlinks such as Postman alongside their real binaries.
+- Use explicit current Postman executable and icon paths in its consumer workflow and matching example; these configuration changes also work with the existing v2.0.0 action.
+
 ## [2.0.0]
 
 ### Added

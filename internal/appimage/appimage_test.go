@@ -282,3 +282,26 @@ func TestZipExtraction(t *testing.T) {
 		})
 	}
 }
+
+func TestFindVendorLauncher(t *testing.T) {
+	root := t.TempDir()
+	os.MkdirAll(filepath.Join(root, "app"), 0755)
+	os.WriteFile(filepath.Join(root, "app/Postman"), []byte("binary"), 0755)
+	os.Symlink("app/Postman", filepath.Join(root, "Postman"))
+	for _, name := range []string{"Postman", "app/Postman"} {
+		got, err := find(root, name)
+		if err != nil || got != filepath.Join(root, name) {
+			t.Fatalf("find %s = %s, %v", name, got, err)
+		}
+	}
+	// Duplicate basenames without an exact entry remain ambiguous.
+	os.MkdirAll(filepath.Join(root, "other"), 0755)
+	os.WriteFile(filepath.Join(root, "app/icon.png"), []byte("a"), 0644)
+	os.WriteFile(filepath.Join(root, "other/icon.png"), []byte("b"), 0644)
+	if _, err := find(root, "icon.png"); err == nil {
+		t.Fatal("accepted ambiguous icon")
+	}
+	if _, err := find(root, "../outside"); err == nil {
+		t.Fatal("accepted escaping path")
+	}
+}

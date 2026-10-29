@@ -190,14 +190,14 @@ func emit(file string, values map[string]string) error {
 	return nil
 }
 func find(root, name string) (string, error) {
-	if strings.Contains(name, "/") {
-		p := filepath.Join(root, name)
-		if !safeRelative(name) {
-			return "", errors.New("unsafe file path")
-		}
-		if st, err := os.Stat(p); err == nil && st.Mode().IsRegular() {
-			return p, nil
-		}
+	if !safeRelative(name) {
+		return "", errors.New("unsafe file path")
+	}
+	// Prefer the vendor's exact payload-relative entry point, including a
+	// top-level launcher symlink, before searching for matching basenames.
+	p := filepath.Join(root, name)
+	if st, err := os.Stat(p); err == nil && st.Mode().IsRegular() {
+		return p, nil
 	}
 	var matches []string
 	err := filepath.WalkDir(root, func(p string, d os.DirEntry, err error) error {
