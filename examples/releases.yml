@@ -1,0 +1,36 @@
+name: Build and retain AppImage releases
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '5 */12 * * *'
+permissions:
+  contents: write
+# Serialize publishing and cleanup for this repository. Use the same group
+# in any other workflow that manages its AppImage releases.
+concurrency:
+  group: appimage-releases
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: valicm/appimage-bash@v2.0.0
+        with:
+          desktop_entry: |
+            Name=Postman
+            Exec=Postman %u
+            Icon=Postman
+            Categories=Development;
+          version_url: https://dl.pstmn.io/download/latest/linux64
+          version_file: app/resources/app/package.json
+          version_icon: icon_128x128.png
+          publish_releases: 'true'
+          versioned_releases: 'true'
+  cleanup:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: valicm/appimage-bash/cleanup@v2.0.0
+        with:
+          keep_releases: '5'

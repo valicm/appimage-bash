@@ -1,12 +1,27 @@
-name: 'AppImage bash'
+name: 'AppImage packager'
 description: 'Used to generate AppImage packages'
 author: 'valicm'
 branding:
   icon: activity
   color: white
 inputs:
+  publish_releases:
+    description: 'Publish built artifacts to latest (requires contents: write); replaces external release steps'
+    default: 'false'
+  versioned_releases:
+    description: 'Also publish v<version>; requires publish_releases'
+    default: 'false'
+  keep_releases:
+    description: 'Number of managed versioned releases to retain after publishing; 0 disables cleanup'
+    default: '0'
+  token:
+    description: 'GitHub token for release checks, publishing and cleanup'
+    default: ${{ github.token }}
+  desktop_entry:
+    description: 'Inline desktop entry values (Name, Exec, Icon, etc.); replaces app.desktop when supplied'
+    required: false
   version_url:
-    description: 'URL of tar.gz to download'
+    description: 'URL of the source archive to download'
     required: true
   version_file:
     description: 'File where is stored version string'
@@ -28,28 +43,48 @@ inputs:
     description: 'If we need only version and then stop execution'
     required: true
     default: 'update'
+  architecture:
+    description: 'Target architecture: x86_64 or aarch64 (use a matching Linux runner)'
+    default: 'x86_64'
 outputs:
   app_update_needed:
-    value: 'true'
-    description: 'Decision if the AppImage needs to be updated'
+    value: ${{ steps.build.outputs.app_update_needed }}
+    description: 'Whether the source version differs from the latest release'
+  app_version:
+    value: ${{ steps.build.outputs.app_version }}
+    description: 'Source application version'
+  appimage_path:
+    value: ${{ steps.build.outputs.appimage_path }}
+    description: 'Built AppImage path, empty when skipped'
 runs:
-  using: "composite"
+  using: composite
   steps:
-    - run: echo "INPUT_VERSION_URL=${{ inputs.version_url }}" >> $GITHUB_ENV
+    - uses: actions/setup-go@v5
+      with:
+        go-version-file: ${{ github.action_path }}/go.mod
+        cache: false
+    - name: Build Go packager
       shell: bash
-    - run: echo "INPUT_VERSION_FILE=${{ inputs.version_file }}" >> $GITHUB_ENV
+      working-directory: ${{ github.action_path }}
+      run: go build -trimpath -o "$RUNNER_TEMP/appimage-packager" ./cmd/appimage
+    - name: Package application
+      id: build
       shell: bash
-    - run: echo "INPUT_VERSION_ICON=${{ inputs.version_icon }}" >> $GITHUB_ENV
-      shell: bash
-    - run: echo "INPUT_VERSION_DIRECTORY=${{ inputs.version_directory }}" >> $GITHUB_ENV
-      shell: bash
-    - run: echo "INPUT_VERSION_BASH=${{ inputs.version_bash }}" >> $GITHUB_ENV
-      shell: bash
-    - run: echo "INPUT_VERSION_CHECK=${{ inputs.version_check }}" >> $GITHUB_ENV
-      shell: bash
-    - run: echo "INPUT_VERSION_ONLY=${{ inputs.version_only }}" >> $GITHUB_ENV
-      shell: bash
-    - run: chmod +x ${{ github.action_path }}/build.sh
-      shell: bash
-    - run: $GITHUB_ACTION_PATH/build.sh
-      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        APPIMAGE_PUBLISH: ${{ inputs.publish_releases }}
+        APPIMAGE_VERSIONED: ${{ inputs.versioned_releases }}
+        APPIMAGE_KEEP: ${{ inputs.keep_releases }}
+        INPUT_DESKTOP_ENTRY: ${{ inputs.desktop_entry }}
+        INPUT_VERSION_URL: ${{ inputs.version_url }}
+        INPUT_VERSION_FILE: ${{ inputs.version_file }}
+        INPUT_VERSION_ICON: ${{ inputs.version_icon }}
+        INPUT_VERSION_DIRECTORY: ${{ inputs.version_directory }}
+        INPUT_VERSION_BASH: ${{ inputs.version_bash }}
+        INPUT_VERSION_CHECK: ${{ inputs.version_check }}
+        INPUT_VERSION_ONLY: ${{ inputs.version_only }}
+        APPIMAGE_ARCH: ${{ inputs.architecture }}
+      run: >-
+        "$RUNNER_TEMP/appimage-packager" --arch "$APPIMAGE_ARCH"
+        --publish="$APPIMAGE_PUBLISH" --versioned-releases="$APPIMAGE_VERSIONED"
+        --keep-releases="$APPIMAGE_KEEP"

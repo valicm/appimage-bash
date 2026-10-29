@@ -1,0 +1,30 @@
+name: AppImage release cleanup
+description: Retain the newest managed versioned AppImage releases while preserving latest and unrelated releases
+inputs:
+  keep_releases:
+    description: 'Number of managed versioned releases to retain; 0 disables cleanup'
+    default: '0'
+  dry_run:
+    description: 'List releases that would be deleted'
+    default: 'false'
+  token:
+    description: 'GitHub token with contents: write for deletion'
+    default: ${{ github.token }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@v5
+      with:
+        go-version-file: ${{ github.action_path }}/../go.mod
+        cache: false
+    - name: Build cleanup command
+      shell: bash
+      working-directory: ${{ github.action_path }}/..
+      run: go build -trimpath -o "$RUNNER_TEMP/appimage-cleanup" ./cmd/appimage
+    - name: Clean up versioned releases
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        APPIMAGE_KEEP: ${{ inputs.keep_releases }}
+        APPIMAGE_DRY_RUN: ${{ inputs.dry_run }}
+      run: '"$RUNNER_TEMP/appimage-cleanup" cleanup --keep="$APPIMAGE_KEEP" --dry-run="$APPIMAGE_DRY_RUN"'
