@@ -1,8 +1,10 @@
 # Changelog
 
-## [2.0.0] - Unreleased
+## [2.0.0]
 
 ### Added
+
+- Automatic packager GitHub releases on version-tag pushes, gated by Go checks and binary builds, with Linux amd64/arm64 binaries and verified SHA-256 sidecars. Prerelease tags are published as prereleases.
 
 - Complete VSCode, Postman, DBeaver CE, GoLand and PhpStorm workflow examples with inline desktop configuration, latest and versioned releases, and retention of 10 managed versioned releases.
 - Independent workflow keepalive jobs that create an empty bot commit after 45 days without a default-branch commit, with a repository-variable opt-out and documented branch-permission requirements.

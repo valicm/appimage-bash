@@ -127,6 +127,19 @@ GITHUB_REPOSITORY=owner/repo ./bin/appimage --publish  # latest only
 
 GitHub authentication uses `GH_TOKEN` or `GITHUB_TOKEN` (or existing gh authentication). Enterprise publishing/cleanup use gh's `GH_HOST` and enterprise authentication configuration. No releases are published or deleted during the local tests.
 
+## Releasing the packager
+
+Pushing a version tag such as `v2.0.0` runs tests, vet and formatting checks, builds both Linux binaries, verifies their SHA-256 sidecars, and creates a GitHub release with all four files. Release notes are generated from GitHub history. Tags such as `v2.1.0-rc.1` create prereleases without replacing the latest stable release.
+
+After committing and pushing the changes:
+
+```sh
+git tag -a v2.0.0 -m "Release v2.0.0"
+git push origin v2.0.0
+```
+
+Create the tag once; the workflow creates the release automatically. A release job rerun fails if that release already exists, rather than replacing its assets. These packager releases are separate from the consumer AppImage releases and are not subject to managed AppImage retention.
+
 ## Project workflow examples
 
 Complete workflows with inline desktop values, `latest` and versioned publishing, and a separate cleanup job retaining 10 versioned releases:
