@@ -181,7 +181,7 @@ fi
 
 echo "==> Build $APP_SHORT_NAME AppImage"
 # Fetch AppImageTool.
-wget https://github.com/AppImage/Appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+wget https://github.com/uninstall-your-browser/appimagetool-old/releases/download/continuous/appimagetool-x86_64.AppImage
 chmod +x *.AppImage
 
 APP_NAME_NO_SPACES=${APP_SHORT_NAME// /_}
