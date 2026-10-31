@@ -455,25 +455,7 @@ func Run(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
-	image, err := os.ReadFile(iconFile)
-	if err != nil {
-		return err
-	}
-	ext := filepath.Ext(iconFile)
-	if err := os.WriteFile(filepath.Join(appdir, icon+ext), image, 0644); err != nil {
-		return err
-	}
-	// Preserve the source image instead of requiring ImageMagick or pretending
-	// a small bitmap has higher resolution.
-	theme := "128x128"
-	if ext == ".svg" {
-		theme = "scalable"
-	}
-	iconDir := filepath.Join(appdir, "usr/share/icons/hicolor", theme, "apps")
-	if err := os.MkdirAll(iconDir, 0755); err != nil {
-		return err
-	}
-	if err := os.WriteFile(filepath.Join(iconDir, icon+ext), image, 0644); err != nil {
+	if err := installIcons(ctx, appdir, icon, iconFile); err != nil {
 		return err
 	}
 	if *tool == "" {

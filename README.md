@@ -13,7 +13,7 @@ steps:
   - uses: actions/checkout@v4
   - name: Build
     id: build
-    uses: valicm/appimage-bash@v2.0.0
+    uses: valicm/appimage-bash@v2.0.1
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     with:
@@ -30,7 +30,7 @@ steps:
 To supply desktop values directly without an `app.desktop` file:
 
 ```yaml
-- uses: valicm/appimage-bash@v2.0.0
+- uses: valicm/appimage-bash@v2.0.1
   env:
     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   with:
@@ -106,7 +106,7 @@ jobs:
   cleanup:
     runs-on: ubuntu-latest
     steps:
-      - uses: valicm/appimage-bash/cleanup@v2.0.0
+      - uses: valicm/appimage-bash/cleanup@v2.0.1
         with:
           keep_releases: '10'
           # dry_run: 'true'  # preview without deleting
@@ -129,13 +129,13 @@ GitHub authentication uses `GH_TOKEN` or `GITHUB_TOKEN` (or existing gh authenti
 
 ## Releasing the packager
 
-Pushing a version tag such as `v2.0.0` runs tests, vet and formatting checks, builds both Linux binaries, verifies their SHA-256 sidecars, and creates a GitHub release with all four files. Release notes are generated from GitHub history. Tags such as `v2.1.0-rc.1` create prereleases without replacing the latest stable release.
+Pushing a version tag such as `v2.0.1` runs tests, vet and formatting checks, builds both Linux binaries, verifies their SHA-256 sidecars, and creates a GitHub release with all four files. Release notes are generated from GitHub history. Tags such as `v2.1.0-rc.1` create prereleases without replacing the latest stable release.
 
 After committing and pushing the changes:
 
 ```sh
-git tag -a v2.0.0 -m "Release v2.0.0"
-git push origin v2.0.0
+git tag -a v2.0.1 -m "Release v2.0.1"
+git push origin v2.0.1
 ```
 
 Create the tag once; the workflow creates the release automatically. A release job rerun fails if that release already exists, rather than replacing its assets. These packager releases are separate from the consumer AppImage releases and are not subject to managed AppImage retention.
@@ -150,7 +150,7 @@ Complete workflows with inline desktop values, `latest` and versioned publishing
 - [GoLand](examples/goland.yml)
 - [PhpStorm](examples/phpstorm.yml)
 
-These workflows use native version parsing and need no desktop file, jq, ImageMagick or FUSE installation step. Build schedules run twice daily at staggered minutes. Push the updated action and create the `v2.0.0` tag (including its `cleanup` sub-action) before deploying these consumers.
+These workflows use native version parsing and need no desktop file, jq, ImageMagick or FUSE installation step. Build schedules run twice daily at staggered minutes. Push the updated action and create the `v2.0.1` tag (including its `cleanup` sub-action) before deploying these consumers.
 
 ### Keeping schedules active
 
@@ -198,15 +198,15 @@ StartupWMClass=jetbrains-phpstorm
 
 VersionUrl=https://data.services.jetbrains.com/products/download?code=PS&platform=linux
 VersionFile=product-info.json
-VersionIcon=phpstorm.svg
+VersionIcon=bin/phpstorm.png
 VersionDirectory=opt/phpstorm
 ```
 
-`INPUT_VERSION_*` environment variables override desktop properties when present. `Exec` must begin with an unquoted relative executable; simple fixed arguments and desktop field placeholders are supported. The generated AppRun executes the configured application directly, preserves user arguments and sets `APPDIR` and `PATH`. Desktop actions retain their original `Exec` entries. Additional `app*.desktop` files are copied, packaging properties removed, and `X-AppImage-Version` added. SVG icons are installed under `scalable`; bitmap icons are preserved without resizing. Builds use isolated temporary AppDirs and explicit underscore-normalized output paths; unrelated files in `dist/` remain untouched. Archive paths and links are confined to extraction root; special devices and duplicate files are rejected.
+`INPUT_VERSION_*` environment variables override desktop properties when present. `Exec` must begin with an unquoted relative executable; simple fixed arguments and desktop field placeholders are supported. The generated AppRun executes the configured application directly, preserves user arguments and sets `APPDIR` and `PATH`. Desktop actions retain their original `Exec` entries. Additional `app*.desktop` files are copied, packaging properties removed, and `X-AppImage-Version` added. SVG icons are installed under `scalable`; bitmap icons are preserved without resizing. A raster `.DirIcon` is installed for current appimagetool. SVG inputs use a sibling PNG when available; otherwise install `rsvg-convert` or ImageMagick for rasterization, or select a PNG through `version_icon`. Builds use isolated temporary AppDirs and explicit underscore-normalized output paths; unrelated files in `dist/` remain untouched. Archive paths and links are confined to extraction root; special devices and duplicate files are rejected.
 
 ## Consumer review and GitHub findings
 
-Reviewed local repositories in `~/DevOps/AppImages`: VSCode, Postman, DBeaverCE, GoLand and PhpStorm; GitHub issues and pull requests were checked on 2026-10-29. All five local consumer workflows now reference `v2.0.0` and use inline desktop values, optional built-in publishing to `latest` and versioned releases, and a cleanup job retaining 10 managed versioned releases. Existing tags are not changed by this implementation.
+Reviewed local repositories in `~/DevOps/AppImages`: VSCode, Postman, DBeaverCE, GoLand and PhpStorm; GitHub issues and pull requests were checked on 2026-10-29. All five local consumer workflows now reference `v2.0.1` and use inline desktop values, optional built-in publishing to `latest` and versioned releases, and a cleanup job retaining 10 managed versioned releases. Existing tags are not changed by this implementation.
 
 | Report | Handling |
 | --- | --- |
@@ -222,7 +222,7 @@ Reviewed local repositories in `~/DevOps/AppImages`: VSCode, Postman, DBeaverCE,
 
 No issues or pull requests were returned for Postman, GoLand or PhpStorm. DBeaver's other reports include thanks and a runner/FUSE update; VSCode also has application-specific StartupWMClass and prerelease changes.
 
-The five local consumer workflows have been migrated to the built-in publisher and `actions/upload-artifact@v4`, with obsolete external release and dependency-installation steps removed. Their unused `app.desktop` files have been removed; desktop values are defined entirely in the workflows. Matching copies are provided in `examples/`. Changes are local; push and tag the updated action as `v2.0.0` before pushing the consumer workflows.
+The five local consumer workflows have been migrated to the built-in publisher and `actions/upload-artifact@v4`, with obsolete external release and dependency-installation steps removed. Their unused `app.desktop` files have been removed; desktop values are defined entirely in the workflows. Matching copies are provided in `examples/`. Changes are local; push and tag the updated action as `v2.0.1` before pushing the consumer workflows.
 
 ## Validation
 

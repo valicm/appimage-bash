@@ -21,7 +21,7 @@ jobs:
     steps:
       - name: Build latest and versioned AppImages
         id: build
-        uses: valicm/appimage-bash@v2.0.0
+        uses: valicm/appimage-bash@v2.0.1
         with:
           desktop_entry: |
             [Desktop Entry]
@@ -30,14 +30,14 @@ jobs:
             Name=PhpStorm
             Exec=phpstorm.sh %f
             Icon=Phpstorm
-            Comment=PhpStorm
+            Comment=PhpStorm IDE
             Categories=Development;IDE;
             Terminal=false
             StartupNotify=true
             StartupWMClass=jetbrains-phpstorm
           version_url: 'https://data.services.jetbrains.com/products/download?code=PS&platform=linux'
           version_file: 'product-info.json'
-          version_icon: 'phpstorm.svg'
+          version_icon: 'bin/phpstorm.png'
           version_directory: 'opt/phpstorm'
           publish_releases: 'true'
           versioned_releases: 'true'
@@ -55,7 +55,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: valicm/appimage-bash/cleanup@v2.0.0
+      - uses: valicm/appimage-bash/cleanup@v2.0.1
         with:
           keep_releases: '10'
 

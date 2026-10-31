@@ -1,8 +1,15 @@
 # Changelog
 
-## [Unreleased]
+## [2.0.1]
+
+### Changed
+
+- Updated all workflow examples, consumer workflows and current usage documentation to `v2.0.1`, including the cleanup sub-action.
 
 ### Fixed
+
+- Install a raster `.DirIcon` for current appimagetool: preserve SVG icons while using a companion PNG or an installed SVG rasterizer for thumbnails.
+- Use bundled PNG icons in the PhpStorm and GoLand workflows and examples, compatible with the existing v2.0.0 action.
 
 - Prefer exact payload-relative executable and icon paths before recursive basename lookup, allowing vendor launcher symlinks such as Postman alongside their real binaries.
 - Use explicit current Postman executable and icon paths in its consumer workflow and matching example; these configuration changes also work with the existing v2.0.0 action.

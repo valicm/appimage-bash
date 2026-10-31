@@ -97,7 +97,7 @@ func TestPackagingAndVersionChecks(t *testing.T) {
 			for _, key := range []string{"INPUT_DESKTOP_ENTRY", "INPUT_VERSION_URL", "INPUT_VERSION_FILE", "INPUT_VERSION_ICON", "INPUT_VERSION_BASH", "INPUT_VERSION_DIRECTORY", "INPUT_VERSION_CHECK", "INPUT_VERSION_ONLY", "GH_TOKEN", "GITHUB_TOKEN"} {
 				t.Setenv(key, "")
 			}
-			archive := fixture(t, []*tar.Header{{Name: "root/bin/run", Mode: 0755, Typeflag: tar.TypeReg}, {Name: "root/product-info.json", Mode: 0644, Typeflag: tar.TypeReg}, {Name: "root/app.icon.svg", Mode: 0644, Typeflag: tar.TypeReg}}, []string{"#!/bin/sh\nprintf '%s\\n' \"$@\"\n", `{"version":"1.2.3"}`, "<svg/>"})
+			archive := fixture(t, []*tar.Header{{Name: "root/bin/run", Mode: 0755, Typeflag: tar.TypeReg}, {Name: "root/product-info.json", Mode: 0644, Typeflag: tar.TypeReg}, {Name: "root/app.icon.svg", Mode: 0644, Typeflag: tar.TypeReg}, {Name: "root/app.icon.png", Mode: 0644, Typeflag: tar.TypeReg}}, []string{"#!/bin/sh\nprintf '%s\\n' \"$@\"\n", `{"version":"1.2.3"}`, "<svg/>", "png fixture"})
 			requests := 0
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				if r.URL.Path == "/source" {

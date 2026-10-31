@@ -21,7 +21,7 @@ jobs:
     steps:
       - name: Build latest and versioned AppImages
         id: build
-        uses: valicm/appimage-bash@v2.0.0
+        uses: valicm/appimage-bash@v2.0.1
         with:
           desktop_entry: |
             [Desktop Entry]
@@ -36,7 +36,7 @@ jobs:
             StartupWMClass=jetbrains-goland
           version_url: 'https://data.services.jetbrains.com/products/download?code=GO&platform=linux'
           version_file: 'product-info.json'
-          version_icon: 'goland.svg'
+          version_icon: 'bin/goland.png'
           version_directory: 'opt/goland'
           publish_releases: 'true'
           versioned_releases: 'true'
@@ -54,7 +54,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: valicm/appimage-bash/cleanup@v2.0.0
+      - uses: valicm/appimage-bash/cleanup@v2.0.1
         with:
           keep_releases: '10'
 
