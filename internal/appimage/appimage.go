@@ -52,6 +52,28 @@ func command(ctx context.Context, env []string, name string, args ...string) err
 	return cmd.Run()
 }
 
+// collectZsync moves appimagetool's control file next to the AppImage.
+// appimagetool runs zsyncmake in the current directory, so with an explicit
+// output path the .zsync lands in the working directory instead of beside the
+// AppImage, and publishing would silently keep a stale .zsync on "latest".
+func collectZsync(output string, required bool) error {
+	target := output + ".zsync"
+	if st, err := os.Stat(target); err == nil && st.Mode().IsRegular() {
+		return nil
+	}
+	stray := filepath.Base(output) + ".zsync"
+	if st, err := os.Lstat(stray); err == nil && st.Mode().IsRegular() {
+		if err := os.Rename(stray, target); err != nil {
+			return fmt.Errorf("move zsync metadata: %w", err)
+		}
+		return nil
+	}
+	if required {
+		return errors.New("appimagetool embedded update information but produced no .zsync file; refusing to publish an AppImage whose update metadata would be stale")
+	}
+	return nil
+}
+
 func download(ctx context.Context, url, dest string) error {
 	client := &http.Client{Timeout: 15 * time.Minute}
 	var last error
@@ -499,6 +521,11 @@ func Run(ctx context.Context, args []string) error {
 	}
 	if st, err := os.Stat(output); err != nil || st.Size() == 0 {
 		return errors.New("appimagetool did not produce a nonempty AppImage")
+	}
+	if os.Getenv("GITHUB_REPOSITORY") != "" {
+		if err := collectZsync(output, *publishRelease); err != nil {
+			return err
+		}
 	}
 	if err := emit(os.Getenv("GITHUB_OUTPUT"), map[string]string{"appimage_path": output}); err != nil {
 		return err

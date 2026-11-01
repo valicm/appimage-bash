@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: valicm/appimage-bash@v2.0.1
+      - uses: valicm/appimage-bash@v2.0.2
         with:
           desktop_entry: |
             Name=Postman
@@ -31,6 +31,6 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - uses: valicm/appimage-bash/cleanup@v2.0.1
+      - uses: valicm/appimage-bash/cleanup@v2.0.2
         with:
           keep_releases: '5'

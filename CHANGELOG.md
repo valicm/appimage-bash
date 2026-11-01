@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.0.2]
+
+### Changed
+
+- Updated all workflow examples and current usage documentation to `v2.0.2`, including the cleanup sub-action.
+
+### Fixed
+
+- Publish the `.zsync` file again: appimagetool writes it to the working directory, so with the `dist/` output path it was never uploaded and `latest` kept a stale `.zsync` from the v1 build, breaking AppImageUpdate-style clients. Publishing now fails instead of uploading an AppImage without matching update metadata.
+
 ## [2.0.1]
 
 ### Changed

@@ -305,3 +305,28 @@ func TestFindVendorLauncher(t *testing.T) {
 		t.Fatal("accepted escaping path")
 	}
 }
+
+func TestCollectZsyncMovesStrayControlFile(t *testing.T) {
+	work := t.TempDir()
+	t.Chdir(work)
+	out := filepath.Join(work, "dist")
+	if err := os.MkdirAll(out, 0755); err != nil {
+		t.Fatal(err)
+	}
+	output := filepath.Join(out, "Demo-x86_64.AppImage")
+	if err := collectZsync(output, true); err == nil {
+		t.Fatal("published without zsync metadata")
+	}
+	if err := collectZsync(output, false); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile("Demo-x86_64.AppImage.zsync", []byte("zsync"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := collectZsync(output, true); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(output + ".zsync"); err != nil {
+		t.Fatal(err)
+	}
+}
